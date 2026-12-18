@@ -1,0 +1,5 @@
+# 本地录屏、调试文件和系统缓存
+/预览/
+/.review/
+Thumbs.db
+.DS_Store
