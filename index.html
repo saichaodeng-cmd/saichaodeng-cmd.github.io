@@ -258,6 +258,42 @@
       *,*::before,*::after { transition:none !important; animation:none !important }
       details::details-content { transition:none !important }
     }
+    /* 作品与时间线共用一个区域，只有跨年后才出现年份筛选。 */
+    .switcher { display:flex; align-items:center; gap:1.6rem; margin-bottom:.6rem; position:relative }
+    .switcher a { display:flex; min-height:44px; align-items:center; color:var(--muted); font-size:.96rem; transition:color .19s }
+    .switcher a[aria-current],.switcher a:hover { color:var(--ink) }
+    .switcher i { position:absolute; bottom:1px; height:2px; border-radius:2px; background:var(--accent);
+      transition:transform .38s var(--ease),width .38s var(--ease); pointer-events:none }
+    .switcher select { appearance:none; font:inherit; font-size:.9rem; color:var(--muted); background:transparent; border:0; padding:.48rem 1.4rem .48rem .4rem; cursor:pointer }
+    .switcher label { margin-left:auto; position:relative }
+    .switcher label::after { content:""; position:absolute; pointer-events:none; top:42%; right:.32rem; width:.36rem; height:.36rem; border:solid var(--muted); border-width:0 1.5px 1.5px 0; transform:rotate(45deg) }
+    .switcher option { color:var(--ink); background:var(--paper) }
+    .name,.tech,.detail p,.event { min-width:0; overflow-wrap:anywhere }
+    .tech { max-width:38% }
+    .detail p,.event p { white-space:pre-line }
+    .events { margin-top:1.6rem }
+    .year { color:var(--ink); font:italic 1.48rem Georgia,serif; margin:.4rem 0 1.6rem }
+    .event { display:grid; grid-template-columns:5.3rem minmax(0,1fr); line-height:1.7 }
+    .event time { font: .95rem/1.95 var(--mono); color:var(--muted); letter-spacing:-.03em }
+    .event section { border-left:1px solid var(--line); padding:0 0 2.4rem 1.85rem; position:relative }
+    .event:last-child section { padding-bottom:0; border-color:transparent }
+    .event section::before { content:""; width:7px; height:7px; border-radius:50%; background:var(--accent);
+      box-shadow:0 0 0 5px var(--paper); position:absolute; left:-4px; top:.68rem; transition:transform .32s var(--spring) }
+    .event:hover section::before { transform:scale(1.35) }
+    .event h3 { font-size:1.12rem; margin:0; font-weight:540 }
+    .event p { margin:.55rem 0 0; color:var(--muted); line-height:1.85 }
+    .event .links { margin-top:.38rem; gap:1.4rem; font-size:.9rem }
+    .empty { color:var(--muted); padding:1rem 0 }
+    @media (max-width:560px) {
+      .event { grid-template-columns:3.8rem minmax(0,1fr) }
+      .event section { padding-left:1.18rem; padding-bottom:1.6rem }
+      .event time { font-size:.87rem }
+      .event h3 { font-size:1.03rem }
+      .links { gap:.35rem 1.2rem }
+      .switcher { gap:1.2rem }
+      html:lang(en) .row .tech { max-width:100% }
+      .events { margin-top:1.25rem }
+    }
   </style>
   <noscript><style>.tools,.experiment,#orbit,.art {display:none} .intro {min-height:17rem}</style></noscript>
   <script>
@@ -309,23 +345,21 @@
           <p lang="en">Master’s student in physics</p>
         </div>
       </div>
-      <section id="work" aria-labelledby="projects">
-        <h2 id="projects"><span lang="zh-CN">个人项目</span><span lang="en">Projects</span></h2>
-        <div class="list">
+      <section id="work">
+        <nav class="switcher" aria-label="作品与成长">
+          <a id="projects" href="#projects" aria-current="page"><span lang="zh-CN">个人项目</span><span lang="en">Projects</span></a>
+          <a id="timeline" href="#timeline"><span lang="zh-CN">成长轨迹</span><span lang="en">Timeline</span></a>
+          <i aria-hidden="true"></i>
+          <label hidden><select id="year" aria-label="筛选年份"></select></label>
+        </nav>
+        <div class="list" aria-labelledby="projects">
           <div class="highlight" aria-hidden="true"></div>
-          <details id="sound">
-            <summary class="row">
-              <span class="name">
-                <svg class="bars" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true">
-                  <path d="M2 11v2"/><path d="M6 7v10"/><path d="M10 3v18"/><path d="M14 9v6"/><path d="M18 6v12"/><path d="M22 10v4"/>
-                </svg>
-                <span lang="zh-CN">突发声监测</span><span lang="en">Sudden sound detection</span></span>
-              <span class="leader"></span><span class="tech">ESP32</span><span class="mark" aria-hidden="true"></span>
-            </summary>
-            <div class="detail">
-              <p lang="zh-CN">我用 ESP32 搭了一个突发声监测电路。试着调高阈值，看看哪几次响声还能触发检测。</p>
-              <p lang="en">I built an ESP32 circuit to detect sudden sounds. Raise the threshold to see which sounds still register.</p>
-              <div class="experiment">
+        </div>
+        <div class="events" aria-labelledby="timeline" hidden></div>
+        <noscript><a href="https://github.com/saichaodeng-cmd">GitHub @saichaodeng-cmd</a></noscript>
+      </section>
+      <div hidden id="parts">
+        <div class="experiment">
                 <div class="stats"><span lang="zh-CN">模拟信号 · 非实测</span><span lang="en">Simulated signal</span><output id="count" for="threshold"></output></div>
                 <canvas id="scope" aria-hidden="true"></canvas>
                 <label><span lang="zh-CN">触发阈值</span><span lang="en">Threshold</span>
@@ -333,31 +367,17 @@
                   <output id="level" for="threshold"></output>
                 </label>
               </div>
-            </div>
-          </details>
-          <!-- 新增普通项目时，复制下方整个 details，设置新的英文 id，并改掉标题、技术名、介绍和链接。 -->
-          <details id="games">
-            <summary class="row">
-              <span class="name">
-                <svg class="pad" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <svg class="bars" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true">
+                  <path d="M2 11v2"/><path d="M6 7v10"/><path d="M10 3v18"/><path d="M14 9v6"/><path d="M18 6v12"/><path d="M22 10v4"/>
+                </svg>
+        <svg class="pad" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <path d="M7 5.5h10q3 0 4 4.6l1.3 6.6c.5 3.2-2.1 4.3-4.2 2l-2.4-2.6H8.3l-2.4 2.6c-2.1 2.3-4.7 1.2-4.2-2L3 10.1q1-4.6 4-4.6Z"/>
                   <path d="M5.7 11h4.6M8 8.7v4.6M15 12h.1M17.7 9.6h.1"/>
                 </svg>
-                <span lang="zh-CN">浏览器小游戏</span><span lang="en">Browser games</span></span>
-              <span class="leader"></span><span class="tech">JavaScript</span><span class="mark" aria-hidden="true"></span>
-            </summary>
-            <div class="detail">
-              <p lang="zh-CN">我用 JavaScript 写了几款小游戏。下面这款用键盘控制角色，用 Canvas 逐帧绘制画面。</p>
-              <p lang="en">I’ve made a few games in JavaScript. This one uses keyboard input to move the character and draws each frame on a canvas.</p>
-              <div class="links">
-                <a href="https://saichaodeng-cmd.github.io/jikeya/"><span lang="zh-CN">在线试玩</span><span lang="en">Play now</span></a>
-                <a href="https://github.com/saichaodeng-cmd/jikeya/blob/master/index.html"><span lang="zh-CN">阅读源码</span><span lang="en">Source code</span></a>
-                <a href="https://github.com/saichaodeng-cmd/jikeya"><span lang="zh-CN">查看项目仓库</span><span lang="en">Repository</span></a>
-              </div>
-            </div>
-          </details>
-        </div>
-      </section>
+        <svg class="default-icon" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true">
+          <path d="m12 2 10 5.6V17L12 22 2 17V7.6Z M2 7.6l10 5.3 10-5.3M12 13v9"/>
+        </svg>
+      </div>
     </main>
     <footer>
       <a href="https://github.com/saichaodeng-cmd" aria-label="GitHub @saichaodeng-cmd">
@@ -369,6 +389,52 @@
       <a href="#top"><span lang="zh-CN">回到顶部</span><span lang="en">Back to top</span></a>
     </footer>
   </div>
+  <script type="application/json" id="portfolio">
+[
+  {
+    "id": "sound",
+    "kind": "project",
+    "title": "突发声监测",
+    "en": "Sudden sound detection",
+    "text": "我用 ESP32 搭了一个突发声监测电路。试着调高阈值，看看哪几次响声还能触发检测。",
+    "enText": "I built an ESP32 circuit to detect sudden sounds. Raise the threshold to see which sounds still register.",
+    "tech": "ESP32"
+  },
+  {
+    "id": "games",
+    "kind": "project",
+    "title": "浏览器小游戏",
+    "en": "Browser games",
+    "text": "我用 JavaScript 写了几款小游戏。下面这款用键盘控制角色，用 Canvas 逐帧绘制画面。",
+    "enText": "I’ve made a few games in JavaScript. This one uses keyboard input to move the character and draws each frame on a canvas.",
+    "tech": "JavaScript",
+    "demo": "https://saichaodeng-cmd.github.io/jikeya/",
+    "code": "https://github.com/saichaodeng-cmd/jikeya/blob/master/index.html",
+    "repo": "https://github.com/saichaodeng-cmd/jikeya"
+  },
+  {
+    "id": "first-play",
+    "kind": "entry",
+    "title": "小游戏接入个人主页",
+    "en": "Playing a game from the homepage",
+    "text": "把游戏入口改为 index.html，分开了试玩和源码链接。从主页点进游戏后，用方向键验证了角色移动。",
+    "enText": "I renamed the game entry point to index.html, separated the play and source links, and tested keyboard controls from the homepage.",
+    "date": "2026-12-18",
+    "project": "games",
+    "proof": "https://github.com/saichaodeng-cmd/saichaodeng-cmd.github.io/commit/f0401bc1e47648e41ed1f4d6d125877b9686a429"
+  },
+  {
+    "id": "first-site",
+    "kind": "entry",
+    "title": "个人主页 V1.0 上线",
+    "en": "Launching the first version",
+    "text": "用正弦曲线画出三种可以拖动的图形，把声音实验和游戏放到同一个入口，第一次用 GitHub Pages 发布主页。",
+    "enText": "Three draggable figures drawn with sine waves, a sound experiment and a game project came together in my first GitHub Pages release.",
+    "date": "2026-12-18",
+    "proof": "https://github.com/saichaodeng-cmd/saichaodeng-cmd.github.io/commit/d0662725534f29be10e06857d11eb7d3260c981d"
+  }
+]
+  </script>
   <script>
     const byId = id => document.getElementById(id);
     const language = byId("language"), theme = byId("theme");
@@ -552,7 +618,7 @@
     },{passive:true});
     new ResizeObserver(()=>{
       travel=art.offsetHeight+art.offsetTop-72;
-      fadeStart=caption.offsetTop-132;
+      fadeStart=caption.offsetTop-153;
       resizeFigure();
       updateScroll();
     }).observe(figure);
@@ -578,7 +644,7 @@
       byId("level").value = threshold.value + "%";
       threshold.setAttribute("aria-valuetext", threshold.value + "%");
       byId("count").value = isEnglish() ? n + " of 5 detected" : "触发 " + n + " / 5";
-      if (!byId("sound").open) return;
+      if (!byId("sound")?.open) return;
       const w = scope.clientWidth, h = scope.clientHeight;
       if (!w || !h) return;
       const ratio = window.devicePixelRatio || 1;
@@ -620,6 +686,7 @@
     }
 
     function refresh() {
+      alignLanguage();
       const en = isEnglish(), dark = isDark();
       document.title = (en ? "Physics & Code" : "物理与代码") + " · Saichao";
       language.textContent = en ? "中文" : "EN";
@@ -730,23 +797,146 @@
       });
     });
 
-    // 复制地址栏中的链接即可分享展开的项目。
-    function openLinkedProject() {
-      const project = byId(location.hash.slice(1));
-      if (project?.matches("details")) project.open = true;
+    // 公开作品和已发布的记录。手记与草稿不写入网页。
+    const catalog = JSON.parse(byId("portfolio").textContent);
+    const events = document.querySelector(".events"), years=byId("year");
+    const horizontal = document.querySelector(".switcher");
+    const projects = catalog.filter(x=>x.kind==="project");
+    const entries = catalog.filter(x=>x.kind==="entry").sort((a,b)=>b.date.localeCompare(a.date));
+    function node(parent,tag,cls,text) {
+      const el=document.createElement(tag);
+      if (cls) el.className=cls;
+      if (text) el.textContent=text;
+      parent.append(el);
+      return el;
     }
-    window.addEventListener("hashchange",openLinkedProject);
-    document.querySelectorAll("details").forEach(project => {
-      project.addEventListener("toggle",() => {
-        if (project.id === "sound") draw();
-        if (!project.open && location.hash !== "#" + project.id) return;
-        const target = project.open ? project : document.querySelector("details[open]");
-        const url = new URL(location.href);
-        url.hash = target ? target.id : "";
-        try { history.replaceState(null,"",url); } catch {}
+    function bilingual(parent,zh,en) {
+      node(parent,"span","",zh).lang="zh-CN";
+      node(parent,"span","",en||zh).lang="en";
+    }
+    function link(parent,url,zh,en) {
+      if (!url || !/^(https:\/\/|#)/.test(url)) return;
+      const a=node(parent,"a");
+      a.href=url;
+      bilingual(a,zh,en);
+    }
+    for (const x of projects) {
+      const detail=node(list,"details");
+      detail.id=x.id;
+      const row=node(detail,"summary","row");
+      const name=node(row,"span","name");
+      const symbol=x.id==="sound"?".bars":x.id==="games"?".pad":".default-icon";
+      name.append(document.querySelector("#parts "+symbol).cloneNode(true));
+      bilingual(name,x.title,x.en);
+      node(row,"span","leader");
+      if (x.tech) node(row,"span","tech",x.tech);
+      node(row,"span","mark").setAttribute("aria-hidden","true");
+      const body=node(detail,"div","detail");
+      if (x.text) bilingual(node(body,"p"),x.text,x.enText);
+      if (x.id==="sound") body.append(document.querySelector(".experiment"));
+      if (x.demo || x.code || x.repo) {
+        const links=node(body,"div","links");
+        const game=x.id==="games";
+        link(links,x.demo,game?"在线试玩":"在线体验",game?"Play now":"Demo");
+        link(links,x.code,"阅读源码","Source code");
+        link(links,x.repo,"查看项目仓库","Repository");
+      }
+    }
+    if (!projects.length) bilingual(node(list,"p","empty"),"暂无公开项目","No projects yet.");
+    const dates=[...new Set(entries.map(x=>x.date.slice(0,4)))];
+    years.add(new Option("全部",""));
+    dates.forEach(y=>years.add(new Option(y,y)));
+    function renderTimeline() {
+      events.replaceChildren();
+      for (const year of dates) {
+        if (years.value && year!==years.value) continue;
+        const group=node(events,"section");
+        node(group,"h2","year",year);
+        for (const x of entries.filter(x=>x.date.startsWith(year))) {
+          const entry=node(group,"article","event");
+          const time=node(entry,"time","",x.date.slice(5).replace("-","."));
+          time.dateTime=x.date;
+          const body=node(entry,"section");
+          bilingual(node(body,"h3"),x.title,x.en);
+          if (x.text) bilingual(node(body,"p"),x.text,x.enText);
+          const project=projects.find(p=>p.id===x.project);
+          if (project || x.proof) {
+            const links=node(body,"div","links");
+            if (project) link(links,"#"+project.id,project.title,project.en);
+            link(links,x.proof,x.proof?.includes("/commit/")?"查看提交":"查看成果",x.proof?.includes("/commit/")?"Commit":"Result");
+          }
+        }
+      }
+      if (!entries.length) bilingual(node(events,"p","empty"),"暂无公开记录","No entries yet.");
+    }
+    renderTimeline();
+    function moveIndicator() {
+      const active=horizontal.querySelector("[aria-current]");
+      const underline=horizontal.querySelector("i");
+      underline.style.transform="translateX("+active.offsetLeft+"px)";
+      underline.style.width=active.offsetWidth+"px";
+    }
+    new ResizeObserver(moveIndicator).observe(horizontal);
+    function alignLanguage() {
+      years.options[0].text=isEnglish()?"All":"全部";
+      years.setAttribute("aria-label",isEnglish()?"Filter by year":"筛选年份");
+      horizontal.setAttribute("aria-label",isEnglish()?"Work and timeline":"作品与成长");
+      moveIndicator();
+    }
+    function enter(panel,dx) {
+      if (reduce.matches) return;
+      panel.getAnimations().forEach(a=>a.cancel());
+      panel.animate([{opacity:.18,transform:"translateX("+dx+"px)"},{opacity:1,transform:"none"}],
+        {duration:310,easing:"cubic-bezier(.22,1,.36,1)"});
+    }
+    years.onchange=()=>{renderTimeline();enter(events,8)};
+    function switchPanel(timeline) {
+      const changed=timeline!==list.hidden;
+      list.hidden=timeline;
+      events.hidden=!timeline;
+      years.parentElement.hidden=!timeline||dates.length<2;
+      byId(timeline?"projects":"timeline").removeAttribute("aria-current");
+      byId(timeline?"timeline":"projects").setAttribute("aria-current","page");
+      moveIndicator();
+      if (changed) {
+        highlight(null);
+        stopReveal();
+        enter(timeline?events:list,timeline?14:-14);
+      }
+    }
+    function openLinkedProject(scroll) {
+      const key=location.hash.slice(1);
+      switchPanel(key==="timeline");
+      const item=byId(key);
+      if (item?.matches(".list details")) item.open=true;
+      if (scroll && (key==="timeline" || key==="projects" || item?.matches(".list details"))) {
+        const dest=item?.matches(".list details") ? item : horizontal;
+        requestAnimationFrame(()=>dest.scrollIntoView({block:"start",behavior:reduce.matches?"instant":"smooth"}));
+      }
+    }
+    horizontal.querySelectorAll("a").forEach(a=>a.onclick=e=>{
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();
+      const toTimeline=a.id==="timeline";
+      if (toTimeline===list.hidden) return;
+      try { history.pushState(null,"",a.hash) } catch {}
+      switchPanel(toTimeline);
+      const pos=horizontal.getBoundingClientRect().top;
+      if (pos>innerHeight*.55 || pos<0)
+        horizontal.scrollIntoView({block:"start",behavior:reduce.matches?"instant":"smooth"});
+    });
+    window.addEventListener("hashchange",()=>openLinkedProject(true));
+    list.querySelectorAll("details").forEach(project=>{
+      project.addEventListener("toggle",()=>{
+        if (project.id==="sound") draw();
+        if (list.hidden || (!project.open && location.hash!=="#"+project.id)) return;
+        const target=project.open?project:list.querySelector("details[open]");
+        const url=new URL(location.href);
+        url.hash=target?target.id:"projects";
+        try { history.replaceState(null,"",url) } catch {}
       });
     });
-    openLinkedProject();
+    openLinkedProject(Boolean(location.hash));
     resizeFigure();
     refresh();
     updateScroll();
